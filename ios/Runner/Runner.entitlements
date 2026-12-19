@@ -6,8 +6,8 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:ci.oremus.app.oremusapp.dev</string>
-		<string>applinks:ci.oremus.app.oremusapp</string>
+		<string>applinks:oremus.ci</string>
+		<string>applinks:www.oremus.ci</string>
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>

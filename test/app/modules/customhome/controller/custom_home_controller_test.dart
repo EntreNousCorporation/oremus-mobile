@@ -159,4 +159,43 @@ void main() {
       verify(() => drawer.setSelectedMenuPosition(prayIndex)).called(1);
     });
   });
+
+  group('CustomHomeController.navigateToCathoQuizDirectly', () {
+    test('sélectionne le menu CathoQuiz sans ouvrir le tiroir', () {
+      final controller = buildController();
+      controller.initMenus();
+      final drawer = _MockDrawerController();
+      controller.drawerController = drawer;
+      controller.drawerReady = true;
+      when(() => drawer.setSelectedMenuPosition(any(), openMenu: false))
+          .thenReturn(null);
+
+      final cathoQuizIndex = controller.menus
+          .indexWhere((m) => m.code == AppConstants.CATHOQUIZ);
+      expect(cathoQuizIndex, isNonNegative);
+
+      controller.navigateToCathoQuizDirectly();
+
+      expect(controller.selectedIndex.value, cathoQuizIndex);
+      expect(controller.title.value, 'CathoQuiz');
+      verify(() => drawer.setSelectedMenuPosition(cathoQuizIndex, openMenu: false))
+          .called(1);
+    });
+
+    test('demande de messe active les flags sans paroisse', () {
+      final controller = buildController();
+      controller.initMenus();
+      final drawer = _MockDrawerController();
+      controller.drawerController = drawer;
+      controller.drawerReady = true;
+      when(() => drawer.setSelectedMenuPosition(any(), openMenu: false))
+          .thenReturn(null);
+
+      controller.openMenuFromDeepLink(AppConstants.REQUEST_MASS_WITHOUT_WORSHIP);
+
+      expect(app.requestMassWithoutWorship.value, true);
+      expect(app.donationWithoutWorship.value, true);
+      expect(controller.title.value, 'Demande de messe');
+    });
+  });
 }

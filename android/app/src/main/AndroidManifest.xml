@@ -57,6 +57,29 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- App Links : pages de l'accueil sur oremus.ci et www.oremus.ci -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/cathoquiz"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/rosaire"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/messe"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/lectures"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/don"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/prieres"/>
+                <data android:scheme="https" android:host="oremus.ci" android:pathPrefix="/partager"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/cathoquiz"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/rosaire"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/messe"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/lectures"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/don"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/prieres"/>
+                <data android:scheme="https" android:host="www.oremus.ci" android:pathPrefix="/partager"/>
+            </intent-filter>
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

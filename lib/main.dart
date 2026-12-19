@@ -21,6 +21,7 @@ import 'package:oremusapp/app/commons/components/network_status_overlay.dart';
 import 'package:oremusapp/app/commons/constants.dart';
 import 'package:oremusapp/app/commons/db/db.dart';
 import 'package:oremusapp/app/commons/lang/translation_service.dart';
+import 'package:oremusapp/app/commons/services/deep_link_service.dart';
 import 'package:oremusapp/app/commons/services/token_store.dart';
 import 'package:oremusapp/app/commons/theme/app_colors.dart';
 import 'package:oremusapp/app/commons/theme/app_theme.dart';
@@ -52,6 +53,7 @@ var canCheckConnectivity;
 var oneSignalAppID;
 var showAppLogs;
 var bypassCert;
+var pinFavoriteParishesFirst;
 var connectivityStatus = ConnectivityResult.none.obs;
 
 /// Options d'init utilisées par les tests d'intégration pour skipper les
@@ -128,6 +130,7 @@ Future<void> bootstrap({
   oneSignalAppID = settings.oremusFlavor.oneSignalAppID;
   showAppLogs = settings.oremusFlavor.showAppLogs;
   bypassCert = settings.oremusFlavor.bypassCert;
+  pinFavoriteParishesFirst = settings.oremusFlavor.pinFavoriteParishesFirst;
 
   await LoggerService.initialize(showAppLogs: showAppLogs ?? false);
 
@@ -184,6 +187,7 @@ Future<void> bootstrap({
 
 void main() async {
   await bootstrap();
+  await DeepLinkService.start();
   runApp(OremusApp());
 }
 

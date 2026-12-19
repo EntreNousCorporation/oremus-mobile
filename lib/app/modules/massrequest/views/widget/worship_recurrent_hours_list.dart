@@ -328,7 +328,6 @@ class WorshipRecurrentHoursList extends StatelessWidget {
                             item.dayOfWeek ?? '0',
                             slot.startTime ?? ''
                         );
-                        controller.onWorshipRecurrentHoursSelected(item, true);
                       },
                       label: Text(slot.startTime ?? ''),
                       backgroundColor: colorWhite,

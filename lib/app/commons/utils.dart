@@ -579,7 +579,9 @@ List<PriceData?> countOccurrencesAndAssignDates(DateTime start, DateTime end, Li
       }
     }
   }
-  return allowedDays;
+  // Copie simple : renvoyer la RxList d'origine puis l'assigner à son
+  // propre .value fait boucler GetX à l'infini (length / iterator).
+  return List<PriceData?>.from(allowedDays);
 }
 
 

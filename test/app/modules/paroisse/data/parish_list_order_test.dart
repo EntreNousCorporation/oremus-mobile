@@ -83,5 +83,24 @@ void main() {
         ]);
       },
     );
+
+    test('sans regroupement, chaque paroisse garde sa position', () {
+      final ordered = orderParishesFavoritesFirst(
+        [
+          place(1, 'Alpha'),
+          place(2, 'Zénith', favorite: true),
+          place(3, 'Milieu'),
+        ],
+        knownFavorites: [place(9, 'Saint Zéphirin'), place(2, 'Zénith')],
+        pinFirst: false,
+      );
+
+      expect(ordered.map((p) => p?.name).toList(), [
+        'Alpha',
+        'Zénith',
+        'Milieu',
+      ]);
+      expect(ordered[1]?.isFavorite, true);
+    });
   });
 }

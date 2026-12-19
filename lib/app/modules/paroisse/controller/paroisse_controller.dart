@@ -506,6 +506,7 @@ class ParoisseController extends GetxController {
   }
 
   List<ContentPlace> _knownFavoritesForCurrentList() {
+    if (pinFavoriteParishesFirst != true) return const [];
     if (!_isUnfilteredHomeList) return const [];
     return paroisseRepository.getAllFavorites();
   }
@@ -513,6 +514,7 @@ class ParoisseController extends GetxController {
   /// Favoris locaux, complétés par le serveur si l'utilisateur est connecté,
   /// pour qu'un favori hors de la première page alphabétique soit quand même en tête.
   Future<List<ContentPlace>> _loadKnownFavorites() async {
+    if (pinFavoriteParishesFirst != true) return const [];
     if (!_isUnfilteredHomeList) return const [];
     final local = paroisseRepository.getAllFavorites();
     if (isUserLoggedIn.value != true) return local;
@@ -565,6 +567,7 @@ class ParoisseController extends GetxController {
           knownFavorites ??
           (includeKnownFavorites ? _knownFavoritesForCurrentList() : const []),
       sortRemainderByName: _isUnfilteredHomeList,
+      pinFirst: pinFavoriteParishesFirst == true,
     );
   }
 
@@ -584,6 +587,10 @@ class ParoisseController extends GetxController {
   /// Favoris en tête de la liste affichée. [includeKnownFavorites] réinjecte
   /// le cache une fois l'enregistrement terminé.
   void pinFavoritesFirst({bool includeKnownFavorites = false}) {
+    if (pinFavoriteParishesFirst != true) {
+      paroisses.refresh();
+      return;
+    }
     paroisses.assignAll(
       _orderedParishes(
         paroisses.toList(),

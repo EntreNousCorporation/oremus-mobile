@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:oremusapp/app/commons/services/deep_link_service.dart';
 import 'package:oremusapp/app/commons/theme/app_dimension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -103,11 +104,11 @@ class NotificationPopup extends StatelessWidget {
                           },
                           // Gestion des clics sur les liens
                           onLinkTap: (url, renderContext, element) {
-                            _handleLinkTap(url);
+                            _handleLinkTap(context, url);
                           },
                           // Alternative pour les anciennes versions
                           onAnchorTap: (url, renderContext, element) {
-                            _handleLinkTap(url);
+                            _handleLinkTap(context, url);
                           },
                         ),
                       ),
@@ -173,7 +174,7 @@ class NotificationPopup extends StatelessWidget {
   }
 
   // Nouvelle méthode pour gérer les clics sur les liens
-  void _handleLinkTap(String? url) async {
+  void _handleLinkTap(BuildContext context, String? url) async {
     if (url == null || url.isEmpty) {
       log("❌ URL vide ou null");
       return;
@@ -184,6 +185,20 @@ class NotificationPopup extends StatelessWidget {
 
       // Vérifier si l'URL est valide
       final uri = Uri.parse(url);
+
+      // Un lien oremus.ci ouvert via le système relance l'app et refait
+      // la redirection. Dans le popup, on ferme puis on navigue dans l'app.
+      if (DeepLinkService.menuCodeFor(uri) != null) {
+        if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
+          return;
+        }
+        log("✅ Lien ouvert dans l'application: $url");
+        _handleDismiss(context);
+        Future.delayed(const Duration(milliseconds: 120), () {
+          DeepLinkService.openInApp(uri);
+        });
+        return;
+      }
 
       // Vérifier si l'application peut ouvrir ce lien
       if (await canLaunchUrl(uri)) {
@@ -202,6 +217,9 @@ class NotificationPopup extends StatelessWidget {
       // En cas d'erreur, on peut toujours essayer d'ouvrir avec launchUrl
       try {
         final uri = Uri.parse(url);
+        if (DeepLinkService.openInApp(uri)) {
+          return;
+        }
         await launchUrl(uri);
       } catch (fallbackError) {
         log("❌ Erreur lors du fallback d'ouverture: $fallbackError");

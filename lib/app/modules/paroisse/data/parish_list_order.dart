@@ -12,7 +12,12 @@ List<ContentPlace?> orderParishesFavoritesFirst(
   List<ContentPlace?> parishes, {
   List<ContentPlace> knownFavorites = const [],
   bool sortRemainderByName = false,
+  bool pinFirst = true,
 }) {
+  if (!pinFirst) {
+    return _keepListOrder(parishes, knownFavorites);
+  }
+
   final ordered = <ContentPlace?>[];
   final indexById = <dynamic, int>{};
 
@@ -71,6 +76,24 @@ List<ContentPlace?> orderParishesFavoritesFirst(
     others.sort(_byName);
   }
   return [...favorites, ...others];
+}
+
+/// Garde l'ordre reçu. Un favori connu déjà présent est seulement marqué,
+/// sans être déplacé ni ajouté s'il est absent de la page.
+List<ContentPlace?> _keepListOrder(
+  List<ContentPlace?> parishes,
+  List<ContentPlace> knownFavorites,
+) {
+  final favoriteIds = <dynamic>{
+    for (final favorite in knownFavorites)
+      if (favorite.identifier != null) favorite.identifier,
+  };
+  for (final place in parishes) {
+    if (place?.identifier != null && favoriteIds.contains(place!.identifier)) {
+      place.isFavorite = true;
+    }
+  }
+  return List<ContentPlace?>.from(parishes);
 }
 
 int _byName(ContentPlace? a, ContentPlace? b) {

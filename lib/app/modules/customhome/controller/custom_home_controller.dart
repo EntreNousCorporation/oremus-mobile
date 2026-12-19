@@ -9,6 +9,7 @@ import 'package:oremusapp/app/commons/components/dialogs.dart';
 import 'package:oremusapp/app/commons/components/oremus_logger.dart';
 import 'package:oremusapp/app/commons/constants.dart';
 import 'package:oremusapp/app/commons/db/db.dart';
+import 'package:oremusapp/app/commons/services/deep_link_service.dart';
 import 'package:oremusapp/app/commons/services/notification_consent_manager.dart';
 import 'package:oremusapp/app/commons/services/os_notification_service.dart';
 import 'package:oremusapp/app/commons/services/token_store.dart';
@@ -36,6 +37,7 @@ class CustomHomeController extends GetxController {
 
   RxList<MenusItem> menus = RxList<MenusItem>([]);
   late SimpleHiddenDrawerController drawerController;
+  bool drawerReady = false;
   var selectedIndex = AppConstants.HOME.obs;
   var title = ''.obs;
 
@@ -259,6 +261,35 @@ class CustomHomeController extends GetxController {
     }
   }
 
+  void navigateToCathoQuizDirectly() {
+    openMenuFromDeepLink(AppConstants.CATHOQUIZ);
+  }
+
+  /// Ouvre le menu demandé par un lien, ou lance le partage.
+  void openMenuFromDeepLink(int menuCode) {
+    if (menuCode == AppConstants.SHARE_APP) {
+      doShareApp();
+      return;
+    }
+
+    final index = menus.indexWhere((menu) => menu.code == menuCode);
+    if (index == -1) return;
+
+    selectedIndex.value = index;
+    title.value = menus[index].libelle ?? title.value;
+
+    final opensWithoutWorship =
+        menuCode == AppConstants.REQUEST_MASS_WITHOUT_WORSHIP ||
+            menuCode == AppConstants.DONATION_WITHOUT_WORSHIP;
+    requestMassWithoutWorship.value = opensWithoutWorship;
+    donationWithoutWorship.value = opensWithoutWorship;
+
+    if (drawerReady) {
+      drawerController.setSelectedMenuPosition(index, openMenu: false);
+    }
+    update();
+  }
+
   void navigateToRosaryDirectly() {
     // Trouver l'index du rosaire dans les menus
     int rosaryIndex = menus.indexWhere((menu) => menu.code == AppConstants.ROSAIRE);
@@ -371,6 +402,8 @@ class CustomHomeController extends GetxController {
 
   @override
   void onClose() {
+    drawerReady = false;
+    DeepLinkService.onHomeClosed();
     notificationService.deviceId.removeListener(_declareDeviceWhenAvailable);
     super.onClose();
   }

@@ -790,27 +790,49 @@ class FilterMassRequestDateController extends GetxController with GetSingleTicke
     canDoApplyAction();
   }
 
+  /// Met à jour repeat/dates sans réassigner la RxList à elle-même.
+  /// `rxList.value = rxList` fait déborder la pile dans GetX.
+  void _syncRecurrentOccurrences() {
+    final start = initialSelectedDate.value?.day;
+    final end = endSelectedDate.value?.day;
+    if (start == null || start.isEmpty || end == null || end.isEmpty) return;
+
+    countOccurrencesAndAssignDates(
+      Jiffy.parse(start).dateTime,
+      Jiffy.parse(end).dateTime,
+      datesChoosenForWorshipRecurrentHours.toList(),
+    );
+    datesChoosenForWorshipRecurrentHours.refresh();
+  }
+
   onWorshipRecurrentHoursSelected(PriceData? hour, bool isDateSelected,
       {String? hourSelected = ''}) {
-    worshipRecurrentHours.refresh();
-    if (isDateSelected) {
-      var hasData = datesChoosenForWorshipRecurrentHours.firstWhereOrNull(
+    if (isDateSelected && hour != null) {
+      final hasData = datesChoosenForWorshipRecurrentHours.firstWhereOrNull(
           (element) =>
-              (element?.identifier == hour?.identifier) &&
-              (element?.dayOfWeek == hour?.dayOfWeek));
+              (element?.identifier == hour.identifier) &&
+              (element?.dayOfWeek == hour.dayOfWeek));
       if (hasData == null) {
-        worshipRecurrentHours.refresh();
         datesChoosenForWorshipRecurrentHours.add(hour);
-        datesChoosenForWorshipRecurrentHours.value =
-            countOccurrencesAndAssignDates(
-                Jiffy.parse(initialSelectedDate.value?.day ?? '').dateTime,
-                Jiffy.parse(endSelectedDate.value?.day ?? '').dateTime,
-                datesChoosenForWorshipRecurrentHours);
-      } else {}
-    } else {
-      worshipRecurrentHours.refresh();
+        _syncRecurrentOccurrences();
+      }
+    } else if (hour != null) {
+      final stillSelected =
+          hour.slots?.any((slot) => slot.isHourSelected == true) ?? false;
+      final isChosen = datesChoosenForWorshipRecurrentHours.any((element) =>
+          element?.identifier == hour.identifier &&
+          element?.dayOfWeek == hour.dayOfWeek);
+      if (!stillSelected && isChosen) {
+        datesChoosenForWorshipRecurrentHours.removeWhere((element) =>
+            element?.identifier == hour.identifier &&
+            element?.dayOfWeek == hour.dayOfWeek);
+        if (datesChoosenForWorshipRecurrentHours.isNotEmpty) {
+          _syncRecurrentOccurrences();
+        }
+      }
     }
-    log('datesChoosenForWorshipRecurrentHours ::: ${jsonEncode(datesChoosenForWorshipRecurrentHours)}');
+    log('datesChoosenForWorshipRecurrentHours ::: ${jsonEncode(datesChoosenForWorshipRecurrentHours.map((e) => e?.toJson()).toList())}');
+    worshipRecurrentHours.refresh();
     canDoApplyAction();
   }
 
@@ -912,11 +934,7 @@ class FilterMassRequestDateController extends GetxController with GetSingleTicke
       endSelectedDate.refresh();
 
       doRefreshHoursAfterAction();
-      datesChoosenForWorshipRecurrentHours.value =
-          countOccurrencesAndAssignDates(
-              Jiffy.parse(initialSelectedDate.value?.day ?? '').dateTime,
-              selected,
-              datesChoosenForWorshipRecurrentHours);
+      _syncRecurrentOccurrences();
 
       // Mettre à jour l'état du bouton de continuation
       canDoApplyAction();
@@ -1472,7 +1490,7 @@ class FilterMassRequestDateController extends GetxController with GetSingleTicke
       prepareRecapData();
 
       // Ajoutez des logs de débogage
-      log('datesChoosenForWorshipRecurrentHours before setDatas: ${jsonEncode(datesChoosenForWorshipRecurrentHours)}');
+      log('datesChoosenForWorshipRecurrentHours before setDatas: ${jsonEncode(datesChoosenForWorshipRecurrentHours.map((e) => e?.toJson()).toList())}');
 
       setDatas();
       recapDialog();

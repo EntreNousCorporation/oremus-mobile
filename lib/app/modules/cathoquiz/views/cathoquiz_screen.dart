@@ -52,9 +52,6 @@ class _CathoQuizScreenState extends State<CathoQuizScreen> {
         children: [
           WebViewWidget(
             controller: _webViewController,
-            // La WebView est embarquee dans le SimpleHiddenDrawer, qui capte
-            // les gestes de glissement. Sans ces recognizers, le drag vertical
-            // part vers le drawer et la page ne scrolle pas (surtout Android).
             gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
               Factory<VerticalDragGestureRecognizer>(
                 () => VerticalDragGestureRecognizer(),

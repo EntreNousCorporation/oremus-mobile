@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:hidden_drawer_menu/hidden_drawer_menu.dart';
 import 'package:oremusapp/app/commons/constants.dart';
+import 'package:oremusapp/app/commons/services/deep_link_service.dart';
 import 'package:oremusapp/app/commons/theme/app_colors.dart';
 import 'package:oremusapp/app/commons/theme/app_text_theme.dart';
 import 'package:oremusapp/app/modules/about/views/about_screen.dart';
@@ -49,6 +50,8 @@ class CustomHomeNewScreen extends StatelessWidget {
           slidePercent: 70, // en %
           screenSelectedBuilder: (position, controller) {
             logic.drawerController = controller;
+            logic.drawerReady = true;
+            DeepLinkService.onHomeReady();
             Widget? screenCurrent;
             switch (logic.menus[position].code) {
               case AppConstants.HOME:
