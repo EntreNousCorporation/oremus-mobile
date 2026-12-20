@@ -39,7 +39,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "ci.oremus.app.oremusapp"
-    compileSdkVersion 36
+    compileSdkVersion 37
     ndkVersion = '27.0.12077973'
 
     buildFeatures {
@@ -62,8 +62,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "ci.oremus.app.oremusapp"
-        minSdkVersion 23
-        targetSdkVersion 36
+        minSdkVersion 24
+        targetSdkVersion 37
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
